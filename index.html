@@ -3,62 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boka utvecklingssamtal</title>
+<meta name="color-scheme" content="light">
+<title>Boka utvecklingssamtal – Värnamo kommun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Värnamo kommuns grafiska profil */
   :root {
-    --bg: #f6f7f9;
+    --ljusbla: #2dafe6;   /* 45, 175, 230 – huvudfärg */
+    --gul: #fdc75f;       /* 253, 199, 95 – huvudfärg */
+    --morkbla: #00528c;   /* 0, 82, 140 */
+    --gra: #b6b6b7;       /* 182, 182, 183 */
+    --lila: #743669;      /* 116, 54, 105 */
+    --gron: #a3bd6a;      /* 163, 189, 106 */
+
+    --bg: #f5f7f9;
     --surface: #ffffff;
-    --text: #1c2430;
-    --muted: #5d6877;
-    --border: #dde2e8;
-    --accent: #1f5fbf;
+    --text: #1d2a36;
+    --muted: #55626e;
+    --border: #dcdcdd;
+    --accent: var(--morkbla);
+    --accent-hover: #003f6c;
     --accent-text: #ffffff;
-    --accent-soft: #e7effb;
-    --ok: #1e7a46;
-    --ok-soft: #e4f4ea;
-    --err: #b42318;
-    --err-soft: #fdecea;
-    --radius: 10px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #12161c;
-      --surface: #1b2129;
-      --text: #e8ecf1;
-      --muted: #9aa5b3;
-      --border: #2e3742;
-      --accent: #6aa3f5;
-      --accent-text: #0d1420;
-      --accent-soft: #1e2d44;
-      --ok: #6fd39a;
-      --ok-soft: #173225;
-      --err: #ff8a80;
-      --err-soft: #3a1d1b;
-    }
+    --accent-soft: #e6f5fc;
+    --ok-soft: #eef3e3;
+    --err: #a1271c;
+    --err-soft: #fbeceb;
+    --radius: 12px;
+    --wave-h: 22px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.55 "Open Sans", Verdana, sans-serif;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 1.75rem; margin: 0 0 4px; }
-  h2 { font-size: 1.15rem; margin: 0 0 12px; }
-  .lead { color: var(--muted); margin: 0 0 28px; }
+
+  /* Sidhuvud – logotypen med gul/blå sköld ligger alltid på vit bakgrund */
+  .sidhuvud { background: #fff; }
+  .sidhuvud .inner { max-width: 760px; margin: 0 auto; padding: 18px 16px calc(14px + var(--wave-h)); }
+  .sidhuvud img { display: block; height: 56px; width: auto; }
+
+  /* Våg – grafiskt element */
+  .hero {
+    position: relative;
+    background: var(--morkbla);
+    color: #fff;
+    margin: 0 0 var(--wave-h);
+  }
+  .hero::before, .hero::after {
+    content: "";
+    position: absolute; left: 0; right: 0;
+    height: var(--wave-h);
+    background-repeat: repeat-x;
+    background-size: 240px var(--wave-h);
+  }
+  .hero::before {
+    top: calc(-1 * var(--wave-h) + 1px);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' preserveAspectRatio='none'%3E%3Cpath fill='%2300528c' d='M0 11C40 0 80 0 120 11S200 22 240 11V22H0Z'/%3E%3C/svg%3E");
+  }
+  .hero::after {
+    bottom: calc(-1 * var(--wave-h) + 1px);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' preserveAspectRatio='none'%3E%3Cpath fill='%2300528c' d='M0 11C40 0 80 0 120 11S200 22 240 11V0H0Z'/%3E%3C/svg%3E");
+  }
+  .hero .inner { max-width: 760px; margin: 0 auto; padding: 22px 16px 26px; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.2; font-weight: 700; margin: 0 0 8px; }
   .mentor { margin: 0 0 4px; font-weight: 600; }
+  .lead { margin: 0; opacity: .92; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
+  h2 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.2rem; font-weight: 700; color: var(--morkbla);
+    margin: 0 0 16px;
+  }
+  /* Bubbla – grafiskt element */
+  .bubbla {
+    flex: none;
+    display: inline-grid; place-items: center;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--gul); color: var(--morkbla);
+    font-size: 1rem; font-weight: 700;
+  }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
+    border-top: 4px solid var(--ljusbla);
     border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 20px;
+    padding: 22px 20px;
+    margin-bottom: 22px;
   }
-  .day + .day { margin-top: 20px; }
-  .day h3 {
-    font-size: .95rem; font-weight: 600; margin: 0 0 10px;
-  }
+  .day + .day { margin-top: 22px; }
+  .day h3 { font-size: .95rem; font-weight: 700; margin: 0 0 10px; }
   .slots {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -68,19 +106,20 @@
     text-align: left;
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid var(--gra);
+    border-radius: 10px;
     padding: 10px 12px;
     font: inherit;
     cursor: pointer;
+    transition: border-color .15s, background-color .15s;
   }
-  .slot:hover { border-color: var(--accent); }
+  .slot:hover { border-color: var(--ljusbla); background: var(--accent-soft); }
   .slot[aria-pressed="true"] {
-    background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+    background: var(--morkbla); color: #fff; border-color: var(--morkbla);
   }
-  .slot .time { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .slot .mode { display: block; font-size: .8rem; opacity: .8; }
-  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  .slot .time { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slot .mode { display: block; font-size: .8rem; opacity: .85; }
+  label { display: block; font-weight: 600; margin: 16px 0 4px; }
   .hint { font-weight: 400; color: var(--muted); font-size: .875rem; }
   .help { color: var(--muted); font-size: .875rem; margin: 6px 0 0; }
   input[type="text"], input[type="email"] {
@@ -88,57 +127,81 @@
     padding: 10px 12px;
     font: inherit;
     color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: #fff;
+    border: 1px solid var(--gra);
     border-radius: 8px;
   }
+  input[type="text"]:focus, input[type="email"]:focus { border-color: var(--morkbla); }
   input:focus-visible, .slot:focus-visible, button:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px;
+    outline: 3px solid var(--morkbla); outline-offset: 2px;
   }
-  fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+  input[type="radio"] { accent-color: var(--morkbla); width: 18px; height: 18px; }
+  fieldset { border: 0; padding: 0; margin: 16px 0 0; }
   legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
-  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; font-weight: 400; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 20px; font-weight: 400; }
   .chosen {
     background: var(--accent-soft);
-    border-radius: 8px;
+    border-left: 4px solid var(--ljusbla);
+    border-radius: 6px;
     padding: 10px 12px;
-    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--morkbla);
   }
   .primary {
-    margin-top: 20px;
+    margin-top: 22px;
     width: 100%;
-    padding: 12px;
-    font: inherit; font-weight: 600;
+    padding: 13px;
+    font: inherit; font-weight: 700;
     color: var(--accent-text);
     background: var(--accent);
-    border: 0; border-radius: 8px;
+    border: 0; border-radius: 999px;
     cursor: pointer;
   }
+  .primary:hover { background: var(--accent-hover); }
   .primary:disabled { opacity: .6; cursor: progress; }
   .msg { border-radius: 8px; padding: 12px 14px; margin-top: 16px; }
-  .msg.ok { background: var(--ok-soft); color: var(--ok); }
-  .msg.err { background: var(--err-soft); color: var(--err); }
+  .msg.ok { background: var(--ok-soft); border-left: 4px solid var(--gron); }
+  .msg.err { background: var(--err-soft); color: var(--err); border-left: 4px solid var(--err); }
   .muted { color: var(--muted); }
+  #klart { border-top-color: var(--gron); }
+  #klart h2 { color: var(--morkbla); }
   pre {
     background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
     padding: 12px; overflow-x: auto; font-size: .85rem; color: var(--text);
   }
+  .sidfot { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 32px; }
   [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    .sidhuvud img { height: 44px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Boka utvecklingssamtal</h1>
-  <p class="mentor" id="mentor" hidden></p>
-  <p class="lead">Välj en ledig tid och fyll i uppgifterna nedan.</p>
+<header class="sidhuvud">
+  <div class="inner">
+    <picture>
+      <source srcset="bilder/logo.webp" type="image/webp">
+      <img src="bilder/logo.png" alt="Värnamo kommun" width="242" height="72">
+    </picture>
+  </div>
+</header>
 
+<div class="hero">
+  <div class="inner">
+    <h1>Boka utvecklingssamtal</h1>
+    <p class="mentor" id="mentor" hidden></p>
+    <p class="lead">Välj en ledig tid och fyll i uppgifterna nedan.</p>
+  </div>
+</div>
+
+<main>
   <section class="card" aria-labelledby="tider-rubrik">
-    <h2 id="tider-rubrik">1. Välj tid</h2>
+    <h2 id="tider-rubrik"><span class="bubbla" aria-hidden="true">1</span>Välj tid</h2>
     <div id="tider" aria-live="polite"><p class="muted">Hämtar lediga tider …</p></div>
   </section>
 
   <section class="card" id="formularkort" hidden aria-labelledby="form-rubrik">
-    <h2 id="form-rubrik">2. Dina uppgifter</h2>
+    <h2 id="form-rubrik"><span class="bubbla" aria-hidden="true">2</span>Dina uppgifter</h2>
     <form id="formular" novalidate>
       <div class="chosen" id="vald-tid"></div>
 
@@ -165,6 +228,9 @@
 
   <section class="card" id="klart" hidden aria-live="polite"></section>
 </main>
+
+<footer class="sidfot">Värnamo kommun</footer>
+
 
 <script>
 /* ===== Inställningar ===== */
