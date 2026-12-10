@@ -216,14 +216,14 @@
       <input type="text" id="barn" name="barn" autocomplete="off" required>
 
       <div id="skolmejl-falt">
-        <label for="skolmejl">Barnets skolmejl <span class="hint">(frivilligt)</span></label>
+        <label for="skolmejl">Barnets e-postadress i skolan <span class="hint">(frivilligt)</span></label>
         <input type="email" id="skolmejl" name="skolmejl" autocomplete="off" placeholder="ÅÅMMDDnn@edu.varnamo.se" aria-describedby="skolmejl-hjalp">
-        <p class="help" id="skolmejl-hjalp">Om du skriver barnets skolmejl får barnet ett meddelande på Teams om utvecklingssamtalet och en bokning i sin kalender.</p>
+        <p class="help" id="skolmejl-hjalp">Om du skriver barnets e-postadress i skolan får barnet ett meddelande på Teams om utvecklingssamtalet och en bokning i sin kalender.</p>
       </div>
 
-      <label for="vardnadshavare">Din mejladress</label>
+      <label for="vardnadshavare">Din e-postadress</label>
       <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required aria-describedby="vardnadshavare-hjalp">
-      <p class="help" id="vardnadshavare-hjalp">Du får ett mejl när mentorn har bekräftat tiden.</p>
+      <p class="help" id="vardnadshavare-hjalp">Du får e-post när mentorn har bekräftat tiden.</p>
 
       <button class="primary" type="submit" id="boka-knapp">Boka tiden</button>
       <div id="formmeddelande" aria-live="polite"></div>
@@ -478,7 +478,7 @@ $("formular").addEventListener("submit", async (ev) => {
 
   if (!vald) return;
   if (!form.checkValidity()) {
-    meddelande.replaceChildren(el("p", { class: "msg err" }, "Fyll i alla fält med giltiga mejladresser."));
+    meddelande.replaceChildren(el("p", { class: "msg err" }, "Fyll i alla fält med giltiga e-postadresser."));
     form.reportValidity();
     return;
   }
@@ -522,7 +522,7 @@ $("formular").addEventListener("submit", async (ev) => {
     klart.replaceChildren(
       el("h2", {}, "Tack för din bokning!"),
       el("p", {}, `${versal(fmtDag.format(vald.start))} kl. ${tidsintervall(vald)} – ${motesform === "Fysiskt" ? "på plats" : "digitalt"}${mentornamn ? ` med ${mentornamn}` : ""}.`),
-      el("p", { class: "muted" }, `Du får ett mejl till ${bokning.Vardnadshavare} när mentorn har bekräftat tiden.`));
+      el("p", { class: "muted" }, `Du får e-post till ${bokning.Vardnadshavare} när mentorn har bekräftat tiden.`));
     klart.hidden = false;
     klart.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
