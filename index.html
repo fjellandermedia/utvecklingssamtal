@@ -447,7 +447,7 @@ $("formular").addEventListener("submit", async (ev) => {
     $("tider").closest("section").hidden = true;
     const klart = $("klart");
     klart.replaceChildren(
-      el("h2", {}, "Tack, tiden är bokad!"),
+      el("h2", {}, "Tack för din bokning!"),
       el("p", {}, `${versal(fmtDag.format(vald.start))} kl. ${tidsintervall(vald)} – ${motesform === "Fysiskt" ? "på plats" : "digitalt"}${mentornamn ? ` med ${mentornamn}` : ""}.`),
       el("p", { class: "muted" }, `Du får ett mejl till ${bokning.Vardnadshavare} när mentorn har bekräftat tiden.`));
     klart.hidden = false;
