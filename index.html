@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Boka utvecklingssamtal – Värnamo kommun</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,10 +28,16 @@
     --ok-soft: #eff4e5;
     --err: #a1271c;
     --err-soft: #fbeceb;
-    --wave-h: 20px;
+    --wave-h: 20px;       /* vågens höjd (topp till dal) */
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* Ytan utanför sidan (bakom mobilens verktygsfält) är blå som sidfoten.
+     Själva sidan har ljusgrå bakgrund via body. Studs vid överscroll stängs av
+     så att det blå inte syns ovanför sidan. */
+  html {
+    background: var(--morkbla);
+    overscroll-behavior-y: none;
+  }
   body {
     margin: 0;
     display: flex; flex-direction: column; min-height: 100vh;
@@ -123,17 +129,18 @@
     position: relative;
     margin-top: var(--wave-h);
     background: var(--morkbla);
-    padding: 14px 16px 22px;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
     text-align: center;
   }
   .sidfot::before {
     content: "";
     position: absolute; left: 0; right: 0;
-    top: calc(-1 * var(--wave-h) + 1px);
-    height: var(--wave-h);
-    /* Samma form som kommunens våg: cosinusform, höjd ≈ 0,109 × våglängd */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 26' preserveAspectRatio='none'%3E%3Cpath fill='%2300528c' d='M0 0C43.7 0 76.3 26 120 26S196.3 0 240 0V26H0Z'/%3E%3C/svg%3E") repeat-x;
-    background-size: 184px var(--wave-h);
+    top: calc(-1 * var(--wave-h));
+    height: calc(var(--wave-h) + 3px); /* går 3px in i sidfoten så att dalen syns hel */
+    /* Samma form som kommunens våg: cosinusform, höjd ≈ 0,109 × våglängd.
+       En lång bild med 20 vågor (3680px) – inga skarvar mellan upprepningar. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4800 30'%3E%3Cpath fill='%2300528c' d='M0 0C43.7 0 76.3 26 120 26S196.3 0 240 0S316.3 26 360 26S436.3 0 480 0S556.3 26 600 26S676.3 0 720 0S796.3 26 840 26S916.3 0 960 0S1036.3 26 1080 26S1156.3 0 1200 0S1276.3 26 1320 26S1396.3 0 1440 0S1516.3 26 1560 26S1636.3 0 1680 0S1756.3 26 1800 26S1876.3 0 1920 0S1996.3 26 2040 26S2116.3 0 2160 0S2236.3 26 2280 26S2356.3 0 2400 0S2476.3 26 2520 26S2596.3 0 2640 0S2716.3 26 2760 26S2836.3 0 2880 0S2956.3 26 3000 26S3076.3 0 3120 0S3196.3 26 3240 26S3316.3 0 3360 0S3436.3 26 3480 26S3556.3 0 3600 0S3676.3 26 3720 26S3796.3 0 3840 0S3916.3 26 3960 26S4036.3 0 4080 0S4156.3 26 4200 26S4276.3 0 4320 0S4396.3 26 4440 26S4516.3 0 4560 0S4636.3 26 4680 26S4756.3 0 4800 0V30H0Z'/%3E%3C/svg%3E") repeat-x left top;
+    background-size: 3680px 100%;
   }
   .sidfot img { display: inline-block; height: 40px; width: auto; vertical-align: middle; }
   [hidden] { display: none !important; }
