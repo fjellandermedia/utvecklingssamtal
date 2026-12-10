@@ -30,7 +30,16 @@ Svar: en array med lediga tider:
 }]
 ```
 
-Sidan visar `Mentornamn` och alla unika `Klasser` (fältet `Value`) överst. Om svaret är inslaget i `{"body": [...]}` plockas listan ut automatiskt.
+Sidan visar `Mentornamn` och alla unika `Klasser` (fältet `Value`) överst.
+
+### Lågstadium – dölj barnets skolmejl
+
+Fältet för barnets skolmejl döljs om klassen går i lågstadiet. Flödet kan tala om det på två sätt:
+
+1. Lägg till `"Lagstadium": true` på tiderna, eller
+2. Lägg till `"Kategori"` på varje klass i `Klasser`, till exempel `{"Id": 9621, "Value": "2B", "Kategori": "Årskurs 2"}`. Både text och ett valobjekt (`{"Value": "Årskurs 2"}`) fungerar.
+
+Kategorierna `F-klass`, `Årskurs 1`, `Årskurs 2` och `Årskurs 3` räknas som lågstadium. Fältet döljs bara om *alla* klasser är lågstadium. Listan finns i konstanten `LAGSTADIUM` i `index.html`. Om svaret är inslaget i `{"body": [...]}` plockas listan ut automatiskt.
 
 `Start` ska vara i UTC. Sidan visar tiden i svensk tid och döljer tider som redan har passerat.
 
