@@ -38,14 +38,17 @@
     background: var(--morkbla);
     overscroll-behavior-y: none;
   }
+  /* Sidans bakgrund är blå (som sidfoten), så att allt under vågen är blått
+     ända ner – även bakom mobilens verktygsfält. Den ljusgrå ytan är .sida. */
   body {
     margin: 0;
     display: flex; flex-direction: column; min-height: 100vh;
-    background: var(--bg);
+    background: var(--morkbla);
     color: var(--text);
     font: 16px/1.55 "Open Sans", Verdana, sans-serif;
   }
-  main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
+  .sida { flex: 1; background: var(--bg); padding-bottom: var(--wave-h); }
+  main { width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
   h1 { font-size: clamp(1.5rem, 5vw, 1.75rem); line-height: 1.25; font-weight: 700; margin: 0 0 6px; }
   .mentor { margin: 0 0 2px; font-weight: 600; }
   .lead { color: var(--muted); margin: 0 0 24px; }
@@ -127,7 +130,6 @@
   /* Sidfot med våg och vit logotyp */
   .sidfot {
     position: relative;
-    margin-top: var(--wave-h);
     background: var(--morkbla);
     padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
     text-align: center;
@@ -147,6 +149,7 @@
 </style>
 </head>
 <body>
+<div class="sida">
 <main>
   <h1>Boka utvecklingssamtal</h1>
   <p class="mentor" id="mentor" hidden></p>
@@ -188,6 +191,7 @@
 
   <section class="card" id="klart" hidden aria-live="polite"></section>
 </main>
+</div>
 
 <footer class="sidfot">
   <picture>
