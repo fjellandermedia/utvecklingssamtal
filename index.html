@@ -170,8 +170,9 @@
         <p class="help" id="skolmejl-hjalp">Om du skriver barnets skolmejl får barnet ett meddelande på Teams om utvecklingssamtalet och en bokning i sin kalender.</p>
       </div>
 
-      <label for="vardnadshavare">Din mejladress <span class="hint">(vårdnadshavare – bekräftelsen skickas hit)</span></label>
-      <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required>
+      <label for="vardnadshavare">Din mejladress</label>
+      <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required aria-describedby="vardnadshavare-hjalp">
+      <p class="help" id="vardnadshavare-hjalp">Du får ett mejl när mentorn har bekräftat tiden.</p>
 
       <button class="primary" type="submit" id="boka-knapp">Boka tiden</button>
       <div id="formmeddelande" aria-live="polite"></div>
@@ -448,7 +449,7 @@ $("formular").addEventListener("submit", async (ev) => {
     klart.replaceChildren(
       el("h2", {}, "Tack, tiden är bokad!"),
       el("p", {}, `${versal(fmtDag.format(vald.start))} kl. ${tidsintervall(vald)} – ${motesform === "Fysiskt" ? "på plats" : "digitalt"}${mentornamn ? ` med ${mentornamn}` : ""}.`),
-      el("p", { class: "muted" }, `En bekräftelse skickas till ${bokning.Vardnadshavare}.`));
+      el("p", { class: "muted" }, `Du får ett mejl till ${bokning.Vardnadshavare} när mentorn har bekräftat tiden.`));
     klart.hidden = false;
     klart.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
