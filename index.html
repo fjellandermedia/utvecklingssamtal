@@ -305,18 +305,26 @@ let mentormejl = "";
 function visaMentor(lista) {
   mentornamn = lista.find((t) => t.Mentornamn)?.Mentornamn || "";
   mentormejl = (lista.find((t) => t.Mentormejl)?.Mentormejl || "").trim();
-  const klasser = new Set();
+  // Klass → skola. Skolan kan komma som "Skola" på tiden eller på varje klass,
+  // som text eller som val-/uppslagsobjekt ({"Value": "..."}).
+  const text = (v) => {
+    const x = v && typeof v === "object" ? v.Value : v;
+    return x ? String(x).trim() : "";
+  };
+  const klasser = new Map();
   for (const t of lista) {
     const k = t.Klasser;
     const poster = Array.isArray(k) ? k : k ? [k] : [];
     for (const x of poster) {
-      const namn = typeof x === "string" ? x : x?.Value;
-      if (namn) klasser.add(namn);
+      const namn = text(x);
+      if (!namn) continue;
+      const skola = text(x?.Skola) || text(t.Skola);
+      if (!klasser.has(namn) || (skola && !klasser.get(namn))) klasser.set(namn, skola);
     }
   }
   const delar = [];
   if (mentornamn) delar.push(`Mentor: ${mentornamn}`);
-  if (klasser.size) delar.push(`${klasser.size > 1 ? "Klasser" : "Klass"}: ${[...klasser].sort().join(", ")}`);
+  if (klasser.size) delar.push(`${klasser.size > 1 ? "Klasser" : "Klass"}: ${klasstext(klasser)}`);
   const rad = $("mentor");
   rad.textContent = delar.join(" · ");
   rad.hidden = !delar.length;
@@ -325,6 +333,19 @@ function visaMentor(lista) {
   const lag = arLagstadium(lista);
   $("skolmejl-falt").hidden = lag;
   if (lag) $("skolmejl").value = "";
+}
+
+// "EK26A, Finnvedens gymnasium" / "EK26A och EK26B, Finnvedens gymnasium" /
+// "EK26A (Finnvedens gymnasium), 7B (Gröndalsskolan)"
+function klasstext(klasser) {
+  const namn = [...klasser.keys()].sort((a, b) => a.localeCompare(b, "sv"));
+  const skolor = new Set([...klasser.values()].filter(Boolean));
+  const lista = (arr) => arr.length > 1 ? `${arr.slice(0, -1).join(", ")} och ${arr.at(-1)}` : arr[0];
+  if (skolor.size <= 1) {
+    const skola = [...skolor][0];
+    return skola ? `${lista(namn)}, ${skola}` : lista(namn);
+  }
+  return namn.map((n) => klasser.get(n) ? `${n} (${klasser.get(n)})` : n).join(", ");
 }
 
 // Kategorier i listan Klasser som räknas som lågstadium (utan skolmejl).

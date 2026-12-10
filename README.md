@@ -32,6 +32,10 @@ Svar: en array med lediga tider:
 
 Sidan visar `Mentornamn` och alla unika `Klasser` (fältet `Value`) överst.
 
+### Skola
+
+Skolan visas efter klassen, till exempel "Klass: EK26A, Finnvedens gymnasium". Flödet skickar den som `"Skola"` på tiderna eller på varje klass i `Klasser`, antingen som text eller som valobjekt (`{"Value": "..."}`). Har mentorn klasser på flera skolor visas skolan inom parentes efter varje klass.
+
 ### Lågstadium – dölj barnets skolmejl
 
 Fältet för barnets skolmejl döljs om klassen går i lågstadiet. Flödet kan tala om det på två sätt:
