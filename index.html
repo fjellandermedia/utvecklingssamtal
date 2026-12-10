@@ -223,7 +223,7 @@
 
       <label for="vardnadshavare">Din e-postadress</label>
       <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required aria-describedby="vardnadshavare-hjalp">
-      <p class="help" id="vardnadshavare-hjalp">Du får e-post när mentorn har bekräftat tiden.</p>
+      <p class="help" id="vardnadshavare-hjalp">Du får e-post med kalenderinbjudan när mentorn har bekräftat tiden.</p>
 
       <button class="primary" type="submit" id="boka-knapp">Boka tiden</button>
       <div id="formmeddelande" aria-live="polite"></div>
@@ -354,6 +354,8 @@ async function hamtaTider() {
 // Mentor och klasser är samma på alla tider – plocka dem från svaret.
 let mentornamn = "";
 let mentormejl = "";
+// Mentorns förnamn, eller "mentorn" om namnet saknas.
+const mentorTilltal = () => mentornamn.trim().split(/\s+/)[0] || "mentorn";
 function visaMentor(lista) {
   mentornamn = lista.find((t) => t.Mentornamn)?.Mentornamn || "";
   mentormejl = (lista.find((t) => t.Mentormejl)?.Mentormejl || "").trim();
@@ -380,6 +382,7 @@ function visaMentor(lista) {
   const rad = $("mentor");
   rad.textContent = delar.join(" · ");
   rad.hidden = !delar.length;
+  $("vardnadshavare-hjalp").textContent = `Du får e-post med kalenderinbjudan när ${mentorTilltal()} har bekräftat tiden.`;
 
   // Lågstadiet har ingen skolmejl – dölj fältet då.
   const lag = arLagstadium(lista);
@@ -522,7 +525,7 @@ $("formular").addEventListener("submit", async (ev) => {
     klart.replaceChildren(
       el("h2", {}, "Tack för din bokning!"),
       el("p", {}, `${versal(fmtDag.format(vald.start))} kl. ${tidsintervall(vald)} – ${motesform === "Fysiskt" ? "på plats" : "digitalt"}${mentornamn ? ` med ${mentornamn}` : ""}.`),
-      el("p", { class: "muted" }, `Du får e-post till ${bokning.Vardnadshavare} när mentorn har bekräftat tiden.`));
+      el("p", { class: "muted" }, `Du får e-post med kalenderinbjudan till ${bokning.Vardnadshavare} när ${mentorTilltal()} har bekräftat tiden.`));
     klart.hidden = false;
     klart.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
