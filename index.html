@@ -330,7 +330,7 @@ function visaMentor(lista) {
     }
   }
   const delar = [];
-  if (mentornamn) delar.push(`Mentor: ${mentornamn}`);
+  if (mentornamn) delar.push(`Samtal med: ${mentornamn}`);
   if (klasser.size) delar.push(`${klasser.size > 1 ? "Klasser" : "Klass"}: ${klasstext(klasser)}`);
   const rad = $("mentor");
   rad.textContent = delar.join(" · ");
