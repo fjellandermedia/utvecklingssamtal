@@ -133,6 +133,7 @@
     border: 1px solid var(--field-border);
     border-radius: 8px;
   }
+  ::placeholder { color: var(--muted); opacity: .7; }
   input:focus-visible, .slot:focus-visible, button:focus-visible {
     outline: 3px solid var(--focus); outline-offset: 2px;
   }
@@ -216,7 +217,7 @@
 
       <div id="skolmejl-falt">
         <label for="skolmejl">Barnets skolmejl <span class="hint">(frivilligt)</span></label>
-        <input type="email" id="skolmejl" name="skolmejl" autocomplete="off" aria-describedby="skolmejl-hjalp">
+        <input type="email" id="skolmejl" name="skolmejl" autocomplete="off" placeholder="ÅÅMMDDnn@edu.varnamo.se" aria-describedby="skolmejl-hjalp">
         <p class="help" id="skolmejl-hjalp">Om du skriver barnets skolmejl får barnet ett meddelande på Teams om utvecklingssamtalet och en bokning i sin kalender.</p>
       </div>
 
