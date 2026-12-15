@@ -138,6 +138,49 @@
     outline: 3px solid var(--focus); outline-offset: 2px;
   }
   input[type="radio"] { accent-color: var(--focus); }
+  /* Fler e-postadresser: fält + knapp på en rad, tillagda adresser som etiketter */
+  .lagg-till-rad { display: flex; gap: 8px; }
+  .lagg-till-rad input { flex: 1; min-width: 0; }
+  .sekundar {
+    flex: none;
+    padding: 10px 16px;
+    font: inherit; font-weight: 600;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  :root[data-theme="dark"] .sekundar { color: var(--ljusbla); border-color: var(--ljusbla); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .sekundar { color: var(--ljusbla); border-color: var(--ljusbla); }
+  }
+  .sekundar:hover { background: var(--accent-soft); }
+  .falt-fel { color: var(--err); font-size: .875rem; font-weight: 600; margin: 6px 0 0; }
+  .etiketter { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .etiketter:empty { display: none; }
+  .etikett {
+    display: inline-flex; align-items: center; gap: 4px;
+    max-width: 100%;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 4px 3px 12px;
+    font-size: .9rem;
+  }
+  .etikett span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .etikett button {
+    flex: none;
+    width: 26px; height: 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+    font: inherit; font-size: 1.1rem; line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 0; border-radius: 50%;
+    cursor: pointer;
+  }
+  .etikett button:hover { background: var(--border); color: var(--text); }
   fieldset { border: 0; padding: 0; margin: 14px 0 0; }
   legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
   .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; font-weight: 400; }
@@ -224,6 +267,15 @@
       <label for="vardnadshavare">Din e-postadress</label>
       <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required aria-describedby="vardnadshavare-hjalp">
       <p class="help" id="vardnadshavare-hjalp">Du får e-post med kalenderinbjudan när mentorn har bekräftat tiden.</p>
+
+      <label for="fler-mejl">Fler e-postadresser <span class="hint">(frivilligt)</span></label>
+      <div class="lagg-till-rad">
+        <input type="text" inputmode="email" id="fler-mejl" autocomplete="off" placeholder="namn@exempel.se" aria-describedby="fler-mejl-hjalp fler-mejl-fel">
+        <button type="button" class="sekundar" id="fler-mejl-knapp">Lägg till</button>
+      </div>
+      <p class="falt-fel" id="fler-mejl-fel" hidden></p>
+      <ul class="etiketter" id="fler-mejl-lista" aria-label="Tillagda e-postadresser"></ul>
+      <p class="help" id="fler-mejl-hjalp">Till exempel en annan vårdnadshavare. Alla du lägger till får också kalenderinbjudan.</p>
 
       <button class="primary" type="submit" id="boka-knapp">Boka tiden</button>
       <div id="formmeddelande" aria-live="polite"></div>
@@ -471,6 +523,72 @@ function valjTid(t) {
   $("formularkort").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/* ===== Fler e-postadresser ===== */
+
+const flerMejl = [];
+const arMejl = (s) => /^[^\s@;,<>"]+@[^\s@;,<>"]+\.[^\s@;,<>"]{2,}$/.test(s);
+const listformat = new Intl.ListFormat("sv", { style: "long", type: "conjunction" });
+
+// Lägger till en eller flera adresser (avskilda med mellanslag, komma eller
+// semikolon). Returnerar de delar som inte var giltiga adresser.
+function laggTillMejl(text) {
+  const egen = $("vardnadshavare").value.trim().toLowerCase();
+  const ogiltiga = [];
+  for (const del of text.split(/[\s;,]+/).filter(Boolean)) {
+    if (!arMejl(del)) { ogiltiga.push(del); continue; }
+    const finns = del.toLowerCase() === egen || flerMejl.some((m) => m.toLowerCase() === del.toLowerCase());
+    if (!finns) flerMejl.push(del);
+  }
+  visaFlerMejl();
+  return ogiltiga;
+}
+
+function visaFlerMejl() {
+  $("fler-mejl-lista").replaceChildren(...flerMejl.map((m, i) => {
+    const ta = el("button", { type: "button", "aria-label": `Ta bort ${m}`, title: "Ta bort" }, "×");
+    ta.addEventListener("click", () => {
+      flerMejl.splice(i, 1);
+      visaFlerMejl();
+      $("fler-mejl").focus();
+    });
+    return el("li", { class: "etikett" }, el("span", {}, m), ta);
+  }));
+}
+
+// Tar det som står i fältet och lägger till det. Returnerar false om något var fel.
+function hanteraFlerMejlFalt() {
+  const falt = $("fler-mejl");
+  const fel = $("fler-mejl-fel");
+  const ogiltiga = laggTillMejl(falt.value);
+  falt.value = ogiltiga.join(" ");
+  if (ogiltiga.length) {
+    fel.textContent = ogiltiga.length === 1
+      ? `”${ogiltiga[0]}” är inte en giltig e-postadress.`
+      : `Det här är inte giltiga e-postadresser: ${ogiltiga.join(", ")}`;
+    fel.hidden = false;
+    falt.setAttribute("aria-invalid", "true");
+    return false;
+  }
+  fel.hidden = true;
+  falt.removeAttribute("aria-invalid");
+  return true;
+}
+
+$("fler-mejl-knapp").addEventListener("click", () => {
+  hanteraFlerMejlFalt();
+  $("fler-mejl").focus();
+});
+$("fler-mejl").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" || ev.key === "," || ev.key === ";") {
+    ev.preventDefault();
+    hanteraFlerMejlFalt();
+  }
+});
+$("fler-mejl").addEventListener("input", () => {
+  $("fler-mejl-fel").hidden = true;
+  $("fler-mejl").removeAttribute("aria-invalid");
+});
+
 /* ===== Bokning ===== */
 
 $("formular").addEventListener("submit", async (ev) => {
@@ -485,6 +603,12 @@ $("formular").addEventListener("submit", async (ev) => {
     form.reportValidity();
     return;
   }
+  // En adress som står kvar i fältet utan att ha lagts till tas med automatiskt
+  if (!hanteraFlerMejlFalt()) {
+    meddelande.replaceChildren(el("p", { class: "msg err" }, "Kontrollera e-postadresserna under Fler e-postadresser."));
+    $("fler-mejl").focus();
+    return;
+  }
   if (!motesform) {
     meddelande.replaceChildren(el("p", { class: "msg err" }, "Välj om ni vill ses på plats eller digitalt."));
     return;
@@ -495,7 +619,9 @@ $("formular").addEventListener("submit", async (ev) => {
     Larare: vald.mentormejl || mentormejl,
     Barn: form.barn.value.trim(),
     Skolmejl: form.skolmejl.value.trim(),
-    Vardnadshavare: form.vardnadshavare.value.trim(),
+    // Flera adresser skickas semikolonseparerade, den egna först
+    Vardnadshavare: [form.vardnadshavare.value.trim(),
+      ...flerMejl.filter((m) => m.toLowerCase() !== form.vardnadshavare.value.trim().toLowerCase())].join(";"),
     Motesform: motesform,
   };
 
@@ -525,7 +651,7 @@ $("formular").addEventListener("submit", async (ev) => {
     klart.replaceChildren(
       el("h2", {}, "Tack för din bokning!"),
       el("p", {}, `${versal(fmtDag.format(vald.start))} kl. ${tidsintervall(vald)} – ${motesform === "Fysiskt" ? "på plats" : "digitalt"}${mentornamn ? ` med ${mentornamn}` : ""}.`),
-      el("p", { class: "muted" }, `Du får e-post med kalenderinbjudan till ${bokning.Vardnadshavare} när ${mentorTilltal()} har bekräftat tiden.`));
+      el("p", { class: "muted" }, `E-post med kalenderinbjudan skickas till ${listformat.format(bokning.Vardnadshavare.split(";"))} när ${mentorTilltal()} har bekräftat tiden.`));
     klart.hidden = false;
     klart.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
