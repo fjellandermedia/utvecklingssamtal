@@ -285,7 +285,7 @@
   <section class="planera" id="planera">
     <label class="planera-knapp" id="planera-knapp" for="planera-val">
       <input type="checkbox" id="planera-val" aria-controls="planera-info">
-      <span>Jag vill planera utvecklingssamtalet med någon annan</span>
+      <span>Jag vill föreslå tider för en annan vårdnadshavare</span>
     </label>
     <div class="planera-info" id="planera-info" hidden>
       <p>Bor ni inte ihop, eller vill ni välja tid tillsammans? Så här gör du:</p>
@@ -628,10 +628,8 @@ function vaxlaTid(t) {
   $("vald-tid").replaceChildren(
     el("strong", {}, valdaTider.length === 1 ? "1 vald tid" : `${valdaTider.length} valda tider`),
     ...valdaTider.map((x) => el("div", {}, `${versal(fmtDag.format(x.start))} kl. ${tidsintervall(x)}`)));
-  const forsta = $("formularkort").hidden;
+  // Ingen automatisk scroll här – man ska kunna markera flera tider i lugn och ro
   $("formularkort").hidden = valdaTider.length === 0;
-  // Visa formuläret första gången, men hoppa inte runt vid varje klick
-  if (forsta && valdaTider.length) $("formularkort").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function satLage(nytt) {
