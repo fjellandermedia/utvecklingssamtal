@@ -270,6 +270,7 @@
   .delning input { width: 100%; }
   .knapprad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .knapprad .sekundar { flex: 1 1 140px; }
+  #klart { margin-top: 24px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -892,6 +893,10 @@ $("formular").addEventListener("submit", async (ev) => {
     }
     $("formularkort").hidden = true;
     $("tider").closest("section").hidden = true;
+    // Instruktionerna behövs inte längre när tiden är bokad
+    $("ingress").hidden = true;
+    $("forslag-info").hidden = true;
+    $("planera").hidden = true;
     const klart = $("klart");
     klart.replaceChildren(
       el("h2", {}, "Tack för din bokning!"),
