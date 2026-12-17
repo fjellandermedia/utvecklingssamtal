@@ -233,7 +233,8 @@
   .planera { margin-bottom: 20px; }
   .planera-knapp {
     width: 100%;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0;
+    display: flex; align-items: center; gap: 12px;
     text-align: left;
     padding: 14px 16px;
     font: inherit; font-weight: 600;
@@ -244,9 +245,8 @@
     cursor: pointer;
   }
   .planera-knapp:hover { border-color: var(--ljusbla); }
-  .planera-knapp svg { flex: none; transition: transform .2s; }
-  .planera-knapp[aria-expanded="true"] { border-color: var(--vald-kant); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .planera-knapp[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .planera-knapp input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--focus); cursor: pointer; }
+  .planera-knapp.oppen { border-color: var(--vald-kant); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .planera-info {
     background: var(--accent-soft);
     border: 1px solid var(--vald-kant);
@@ -271,6 +271,7 @@
   .knapprad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .knapprad .sekundar { flex: 1 1 140px; }
   #klart { margin-top: 24px; }
+  #tider-hjalp { margin: -8px 0 16px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -282,10 +283,10 @@
   <p class="lead" id="ingress">Välj en ledig tid och fyll i uppgifterna nedan.</p>
 
   <section class="planera" id="planera">
-    <button type="button" class="planera-knapp" id="planera-knapp" aria-expanded="false" aria-controls="planera-info">
+    <label class="planera-knapp" id="planera-knapp" for="planera-val">
+      <input type="checkbox" id="planera-val" aria-controls="planera-info">
       <span>Jag vill planera utvecklingssamtalet med någon annan</span>
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    </label>
     <div class="planera-info" id="planera-info" hidden>
       <p>Bor ni inte ihop, eller vill ni välja tid tillsammans? Så här gör du:</p>
       <ol>
@@ -293,7 +294,7 @@
         <li>Fyll i barnets namn och din e-postadress.</li>
         <li>Skapa en länk och skicka den till den andra vårdnadshavaren.</li>
       </ol>
-      <p>Hen väljer sedan en av tiderna och bokar. Ingen tid är bokad förrän hen har bokat. Ni får båda e-post med kalenderinbjudan när mentorn har bekräftat tiden.</p>
+      <p>Hen väljer sedan en av tiderna och bokar. Ingen tid är bokad förrän hen har bokat. Ni får båda e-post med kalenderinbjudan när <span id="planera-mentor">mentorn</span> har bekräftat tiden.</p>
     </div>
   </section>
 
@@ -301,6 +302,7 @@
 
   <section class="card" aria-labelledby="tider-rubrik">
     <h2 id="tider-rubrik">1. Välj tid</h2>
+    <p class="help" id="tider-hjalp" hidden>Du kan markera flera tider. Tryck en gång till på en tid för att ta bort markeringen.</p>
     <div id="tider" aria-live="polite"><p class="muted">Hämtar lediga tider …</p></div>
   </section>
 
@@ -507,6 +509,7 @@ function visaMentor(lista) {
   rad.textContent = delar.join(" · ");
   rad.hidden = !delar.length;
   visaEgenHjalp();
+  $("planera-mentor").textContent = mentorTilltal();
 
   // Lågstadiet har ingen skolmejl – dölj fältet då.
   const lag = arLagstadium(lista);
@@ -637,6 +640,7 @@ function satLage(nytt) {
   valda.clear();
   const pl = nytt === "planera";
   $("tider-rubrik").textContent = pl ? "1. Markera tiderna som passar dig" : "1. Välj tid";
+  $("tider-hjalp").hidden = !pl;
   $("form-rubrik").textContent = pl ? "2. Uppgifter till länken" : "2. Dina uppgifter";
   $("boka-knapp").textContent = pl ? "Skapa länk" : "Boka tiden";
   $("fler-mejl-falt").hidden = pl;
@@ -648,9 +652,9 @@ function satLage(nytt) {
   visaTider();
 }
 
-$("planera-knapp").addEventListener("click", () => {
-  const oppen = $("planera-knapp").getAttribute("aria-expanded") !== "true";
-  $("planera-knapp").setAttribute("aria-expanded", String(oppen));
+$("planera-val").addEventListener("change", () => {
+  const oppen = $("planera-val").checked;
+  $("planera-knapp").classList.toggle("oppen", oppen);
   $("planera-info").hidden = !oppen;
   satLage(oppen ? "planera" : "boka");
 });
