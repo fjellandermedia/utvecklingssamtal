@@ -124,7 +124,7 @@
   label { display: block; font-weight: 600; margin: 14px 0 4px; }
   .hint { font-weight: 400; color: var(--muted); font-size: .875rem; }
   .help { color: var(--muted); font-size: .875rem; margin: 6px 0 0; }
-  input[type="text"], input[type="email"] {
+  input[type="text"], input[type="email"], input[type="url"] {
     width: 100%;
     padding: 10px 12px;
     font: inherit;
@@ -229,6 +229,47 @@
     background-size: 3680px 100%;
   }
   .sidfot img { display: inline-block; height: 40px; width: auto; vertical-align: middle; }
+  /* Planera med någon annan */
+  .planera { margin-bottom: 20px; }
+  .planera-knapp {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    text-align: left;
+    padding: 14px 16px;
+    font: inherit; font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .planera-knapp:hover { border-color: var(--ljusbla); }
+  .planera-knapp svg { flex: none; transition: transform .2s; }
+  .planera-knapp[aria-expanded="true"] { border-color: var(--vald-kant); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .planera-knapp[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .planera-info {
+    background: var(--accent-soft);
+    border: 1px solid var(--vald-kant);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    padding: 4px 16px 14px;
+  }
+  .planera-info p, .planera-info ol { margin: 10px 0 0; }
+  .planera-info ol { padding-left: 1.3em; }
+  .planerar .slot[aria-pressed="true"] .time::after { content: " ✓"; }
+  .forslag { background: var(--accent-soft); }
+  .forslag p { margin: 0 0 8px; }
+  .forslag p:last-child { margin-bottom: 0; }
+  .lanklank {
+    background: none; border: 0; padding: 0;
+    font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer;
+  }
+  :root[data-theme="dark"] .lanklank { color: var(--ljusbla); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lanklank { color: var(--ljusbla); } }
+  .delning { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .delning input { width: 100%; }
+  .knapprad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .knapprad .sekundar { flex: 1 1 140px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -237,7 +278,25 @@
 <main>
   <h1>Boka utvecklingssamtal</h1>
   <p class="mentor" id="mentor" hidden></p>
-  <p class="lead">Välj en ledig tid och fyll i uppgifterna nedan.</p>
+  <p class="lead" id="ingress">Välj en ledig tid och fyll i uppgifterna nedan.</p>
+
+  <section class="planera" id="planera">
+    <button type="button" class="planera-knapp" id="planera-knapp" aria-expanded="false" aria-controls="planera-info">
+      <span>Jag vill planera utvecklingssamtalet med någon annan</span>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="planera-info" id="planera-info" hidden>
+      <p>Bor ni inte ihop, eller vill ni välja tid tillsammans? Så här gör du:</p>
+      <ol>
+        <li>Markera alla tider som passar dig.</li>
+        <li>Fyll i barnets namn och din e-postadress.</li>
+        <li>Skapa en länk och skicka den till den andra vårdnadshavaren.</li>
+      </ol>
+      <p>Hen väljer sedan en av tiderna och bokar. Ingen tid är bokad förrän hen har bokat. Ni får båda e-post med kalenderinbjudan när mentorn har bekräftat tiden.</p>
+    </div>
+  </section>
+
+  <section class="card forslag" id="forslag-info" hidden aria-live="polite"></section>
 
   <section class="card" aria-labelledby="tider-rubrik">
     <h2 id="tider-rubrik">1. Välj tid</h2>
@@ -268,6 +327,7 @@
       <input type="email" id="vardnadshavare" name="vardnadshavare" autocomplete="email" required aria-describedby="vardnadshavare-hjalp">
       <p class="help" id="vardnadshavare-hjalp">Du får e-post med kalenderinbjudan när mentorn har bekräftat tiden.</p>
 
+      <div id="fler-mejl-falt">
       <label for="fler-mejl">Fler e-postadresser <span class="hint">(frivilligt)</span></label>
       <div class="lagg-till-rad">
         <input type="text" inputmode="email" id="fler-mejl" autocomplete="off" placeholder="namn@exempel.se" aria-describedby="fler-mejl-hjalp fler-mejl-fel">
@@ -276,9 +336,20 @@
       <p class="falt-fel" id="fler-mejl-fel" hidden></p>
       <ul class="etiketter" id="fler-mejl-lista" aria-label="Tillagda e-postadresser"></ul>
       <p class="help" id="fler-mejl-hjalp">Till exempel en annan vårdnadshavare. Alla du lägger till får också kalenderinbjudan.</p>
+      </div>
 
       <button class="primary" type="submit" id="boka-knapp">Boka tiden</button>
       <div id="formmeddelande" aria-live="polite"></div>
+
+      <div class="delning" id="delning" hidden>
+        <label for="delningslank">Länk att skicka</label>
+        <input type="url" id="delningslank" readonly>
+        <div class="knapprad">
+          <button type="button" class="sekundar" id="kopiera-knapp">Kopiera länken</button>
+          <button type="button" class="sekundar" id="dela-knapp" hidden>Dela …</button>
+        </div>
+        <p class="help">Länken innehåller barnets namn och din e-postadress. Skicka den bara till den som ska boka.</p>
+      </div>
     </form>
   </section>
 
@@ -434,7 +505,7 @@ function visaMentor(lista) {
   const rad = $("mentor");
   rad.textContent = delar.join(" · ");
   rad.hidden = !delar.length;
-  $("vardnadshavare-hjalp").textContent = `Du får e-post med kalenderinbjudan när ${mentorTilltal()} har bekräftat tiden.`;
+  visaEgenHjalp();
 
   // Lågstadiet har ingen skolmejl – dölj fältet då.
   const lag = arLagstadium(lista);
@@ -473,30 +544,48 @@ function arLagstadium(lista) {
   return kategorier.length > 0 && kategorier.every((k) => LAGSTADIUM.includes(k));
 }
 
+// Läge: "boka" (vanligt), "planera" (välj flera tider och skapa en länk)
+// eller "forslag" (öppnad via en sådan länk).
+let lage = "boka";
+const valda = new Set();
+let forslag = null;
+
+function visaEgenHjalp() {
+  $("vardnadshavare-hjalp").textContent = lage === "planera"
+    ? `Din adress följer med i länken. Du får också e-post med kalenderinbjudan när tiden är bokad och ${mentorTilltal()} har bekräftat den.`
+    : `Du får e-post med kalenderinbjudan när ${mentorTilltal()} har bekräftat tiden.`;
+}
+
 function visaTider() {
   const ruta = $("tider");
-  if (!tider.length) {
-    ruta.replaceChildren(el("p", { class: "muted" }, "Det finns inga lediga tider just nu."));
+  document.body.classList.toggle("planerar", lage === "planera");
+  const lista = lage === "forslag" ? tider.filter((t) => forslag.ids.includes(String(t.id))) : tider;
+  if (lage === "forslag") visaForslagInfo(lista);
+  if (!lista.length) {
+    ruta.replaceChildren(el("p", { class: "muted" }, lage === "forslag"
+      ? "Ingen av de föreslagna tiderna är ledig längre."
+      : "Det finns inga lediga tider just nu."));
     $("formularkort").hidden = true;
     return;
   }
   const dagar = new Map();
-  for (const t of tider) {
+  for (const t of lista) {
     const k = dagNyckel.format(t.start);
     if (!dagar.has(k)) dagar.set(k, []);
     dagar.get(k).push(t);
   }
   const delar = [];
-  for (const lista of dagar.values()) {
-    const knappar = lista.map((t) => {
-      const b = el("button", { type: "button", class: "slot", "aria-pressed": String(vald?.id === t.id) },
+  for (const dag of dagar.values()) {
+    const knappar = dag.map((t) => {
+      const vald_ = lage === "planera" ? valda.has(String(t.id)) : vald?.id === t.id;
+      const b = el("button", { type: "button", class: "slot", "aria-pressed": String(vald_) },
         el("span", { class: "time" }, tidsintervall(t)),
         el("span", { class: "mode" }, motesformText(t)));
-      b.addEventListener("click", () => valjTid(t));
+      b.addEventListener("click", () => (lage === "planera" ? vaxlaTid(t) : valjTid(t)));
       return b;
     });
     delar.push(el("div", { class: "day" },
-      el("h3", {}, versal(fmtDag.format(lista[0].start))),
+      el("h3", {}, versal(fmtDag.format(dag[0].start))),
       el("div", { class: "slots" }, ...knappar)));
   }
   ruta.replaceChildren(...delar);
@@ -521,6 +610,161 @@ function valjTid(t) {
   $("formmeddelande").replaceChildren();
   $("formularkort").hidden = false;
   $("formularkort").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ===== Planera med någon annan ===== */
+
+function vaxlaTid(t) {
+  const id = String(t.id);
+  if (valda.has(id)) valda.delete(id); else valda.add(id);
+  visaTider();
+  $("delning").hidden = true;
+  $("formmeddelande").replaceChildren();
+  const valdaTider = tider.filter((x) => valda.has(String(x.id)));
+  $("vald-tid").replaceChildren(
+    el("strong", {}, valdaTider.length === 1 ? "1 vald tid" : `${valdaTider.length} valda tider`),
+    ...valdaTider.map((x) => el("div", {}, `${versal(fmtDag.format(x.start))} kl. ${tidsintervall(x)}`)));
+  const forsta = $("formularkort").hidden;
+  $("formularkort").hidden = valdaTider.length === 0;
+  // Visa formuläret första gången, men hoppa inte runt vid varje klick
+  if (forsta && valdaTider.length) $("formularkort").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function satLage(nytt) {
+  lage = nytt;
+  vald = null;
+  valda.clear();
+  const pl = nytt === "planera";
+  $("tider-rubrik").textContent = pl ? "1. Markera tiderna som passar dig" : "1. Välj tid";
+  $("form-rubrik").textContent = pl ? "2. Uppgifter till länken" : "2. Dina uppgifter";
+  $("boka-knapp").textContent = pl ? "Skapa länk" : "Boka tiden";
+  $("fler-mejl-falt").hidden = pl;
+  $("motesform-falt").hidden = true;
+  $("delning").hidden = true;
+  $("formmeddelande").replaceChildren();
+  $("formularkort").hidden = true;
+  visaEgenHjalp();
+  visaTider();
+}
+
+$("planera-knapp").addEventListener("click", () => {
+  const oppen = $("planera-knapp").getAttribute("aria-expanded") !== "true";
+  $("planera-knapp").setAttribute("aria-expanded", String(oppen));
+  $("planera-info").hidden = !oppen;
+  satLage(oppen ? "planera" : "boka");
+});
+
+// Base64 (URL-säker) av UTF-8-text, så att å, ä och ö fungerar.
+function tillB64(text) {
+  let bin = "";
+  new TextEncoder().encode(text).forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function franB64(kod) {
+  let b = kod.replace(/-/g, "+").replace(/_/g, "/");
+  while (b.length % 4) b += "=";
+  return new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
+}
+
+// Länkens innehåll efter #f=: "id.id.id|barnets namn|e-post|barnets skolmejl"
+function lasForslag() {
+  const m = location.hash.match(/[#&]f=([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  try {
+    const [ids = "", barn = "", vh = "", skol = ""] = franB64(m[1]).split("|");
+    const lista = ids.split(".").filter(Boolean);
+    return lista.length ? { ids: lista, barn, vh, skol } : null;
+  } catch {
+    return null;
+  }
+}
+
+let delaData = null;
+
+function skapaLank(form) {
+  const meddelande = $("formmeddelande");
+  if (!valda.size) {
+    meddelande.replaceChildren(el("p", { class: "msg err" }, "Markera minst en tid."));
+    return;
+  }
+  if (!form.checkValidity()) {
+    meddelande.replaceChildren(el("p", { class: "msg err" }, "Fyll i barnets namn och en giltig e-postadress."));
+    form.reportValidity();
+    return;
+  }
+  meddelande.replaceChildren();
+  const ren = (v) => v.replace(/\|/g, " ").trim();
+  const barn = ren(form.barn.value);
+  const delar = [[...valda].join("."), barn, ren(form.vardnadshavare.value), ren(form.skolmejl.value)];
+  while (delar.length && !delar.at(-1)) delar.pop();
+  const url = `${location.href.split("#")[0]}#f=${tillB64(delar.join("|"))}`;
+
+  $("delningslank").value = url;
+  $("delning").hidden = false;
+  delaData = {
+    title: "Utvecklingssamtal",
+    text: `Förslag på tider för utvecklingssamtal${mentornamn ? ` med ${mentornamn}` : ""}${barn ? ` (${barn})` : ""}. Välj den tid som passar dig och boka här:`,
+    url,
+  };
+  const kanDela = !!navigator.share && (!navigator.canShare || navigator.canShare(delaData));
+  $("dela-knapp").hidden = !kanDela;
+
+  // På mobil öppnas delningsrutan direkt. På dator visas länken att kopiera.
+  if (kanDela && matchMedia("(pointer: coarse)").matches) {
+    navigator.share(delaData).catch(() => { /* avbrutet – länken finns kvar att kopiera */ });
+  } else {
+    $("delning").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("delningslank").select();
+  }
+}
+
+$("kopiera-knapp").addEventListener("click", async () => {
+  const falt = $("delningslank");
+  const knapp = $("kopiera-knapp");
+  try {
+    await navigator.clipboard.writeText(falt.value);
+  } catch {
+    falt.select();
+    document.execCommand("copy");
+  }
+  knapp.textContent = "Kopierad!";
+  setTimeout(() => (knapp.textContent = "Kopiera länken"), 2000);
+});
+
+$("dela-knapp").addEventListener("click", () => {
+  if (delaData) navigator.share(delaData).catch(() => {});
+});
+
+function visaForslagInfo(lediga) {
+  const n = forslag.ids.length;
+  const saknas = n - lediga.length;
+  const av = forslag.vh || "Den andra vårdnadshavaren";
+  const visaAlla = el("button", { type: "button", class: "lanklank" }, "Visa alla lediga tider i stället");
+  visaAlla.addEventListener("click", () => {
+    $("forslag-info").hidden = true;
+    $("ingress").textContent = "Välj en ledig tid och fyll i uppgifterna nedan.";
+    satLage("boka");
+  });
+  $("forslag-info").replaceChildren(
+    el("h2", {}, "Föreslagna tider"),
+    el("p", {}, `${av} har föreslagit ${n === 1 ? "en tid" : `${n} tider`} för utvecklingssamtalet${forslag.barn ? ` med ${forslag.barn}` : ""}. Välj den som passar dig och boka.`),
+    ...(saknas > 0 && lediga.length
+      ? [el("p", {}, saknas === 1 ? "En av tiderna är inte ledig längre." : `${saknas} av tiderna är inte lediga längre.`)]
+      : []),
+    el("p", {}, visaAlla));
+  $("forslag-info").hidden = false;
+}
+
+function startaForslag() {
+  forslag = lasForslag();
+  if (!forslag) return;
+  lage = "forslag";
+  $("planera").hidden = true;
+  $("ingress").textContent = "Välj en av de föreslagna tiderna och fyll i dina uppgifter.";
+  $("tider-rubrik").textContent = "1. Välj en av tiderna";
+  $("barn").value = forslag.barn;
+  $("skolmejl").value = forslag.skol;
+  if (forslag.vh) laggTillMejl(forslag.vh);
 }
 
 /* ===== Fler e-postadresser ===== */
@@ -597,6 +841,7 @@ $("formular").addEventListener("submit", async (ev) => {
   const form = ev.target;
   const motesform = form.querySelector("input[name=motesform]:checked")?.value || "";
 
+  if (lage === "planera") { skapaLank(form); return; }
   if (!vald) return;
   if (!form.checkValidity()) {
     meddelande.replaceChildren(el("p", { class: "msg err" }, "Fyll i alla fält med giltiga e-postadresser."));
@@ -663,6 +908,7 @@ $("formular").addEventListener("submit", async (ev) => {
   }
 });
 
+startaForslag();
 hamtaTider();
 </script>
 </body>
